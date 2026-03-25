@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roteiro de Story</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2;
+    --rose: #C9826B;
+    --rose-dark: #A8634E;
+    --rose-light: #E8C4B8;
+    --text: #2A1F1A;
+    --muted: #7A6560;
+    --border: #E2D9D3;
+    --card: #FFFCF8;
+    --warm: #F9F4EF;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--text); min-height:100vh; }
+
+  header {
+    text-align:center; padding:48px 24px 36px;
+    background:linear-gradient(160deg,#F9EDE7 0%,var(--cream) 60%);
+    border-bottom:1px solid var(--border);
+  }
+  .badge {
+    display:inline-block; font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--rose); border:1px solid var(--rose-light); padding:5px 16px;
+    border-radius:100px; margin-bottom:18px; background:#FFF9F7;
+  }
+  header h1 { font-family:'Playfair Display',serif; font-size:clamp(28px,5vw,46px); font-weight:700; line-height:1.15; margin-bottom:10px; }
+  header h1 em { color:var(--rose); font-style:italic; }
+  header p { color:var(--muted); font-size:15px; font-weight:300; }
+
+  main { max-width:620px; margin:0 auto; padding:36px 20px 80px; }
+
+  .form-card {
+    background:var(--card); border:1px solid var(--border); border-radius:20px;
+    padding:32px; box-shadow:0 4px 24px rgba(42,31,26,.05);
+    animation:fadeUp .4s ease forwards;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+  .section-label {
+    font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--rose); font-weight:500; margin-bottom:16px;
+  }
+
+  .field { margin-bottom:20px; }
+  label { display:block; font-size:13px; font-weight:500; color:var(--text); margin-bottom:8px; }
+  label .opt { color:var(--muted); font-weight:300; font-size:12px; margin-left:4px; }
+  label .req { color:var(--rose); margin-left:2px; }
+
+  input[type="text"], textarea {
+    width:100%; padding:13px 16px; border:1.5px solid var(--border); border-radius:12px;
+    background:#FFFEFB; font-family:'DM Sans',sans-serif; font-size:15px; color:var(--text);
+    transition:border-color .2s, box-shadow .2s; outline:none;
+  }
+  input:focus, textarea:focus { border-color:var(--rose); box-shadow:0 0 0 3px rgba(201,130,107,.12); }
+  input::placeholder, textarea::placeholder { color:#C2B5B0; font-weight:300; }
+  textarea { resize:vertical; min-height:80px; line-height:1.6; }
+
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip {
+    padding:7px 14px; border:1.5px solid var(--border); border-radius:100px;
+    font-size:13px; font-family:'DM Sans',sans-serif; cursor:pointer;
+    transition:all .18s; background:#FFFEFB; color:var(--muted); user-select:none;
+  }
+  .chip:hover { border-color:var(--rose-light); color:var(--rose); }
+  .chip.selected { background:var(--rose); border-color:var(--rose); color:#fff; }
+
+  .divider { border:none; border-top:1px solid var(--border); margin:24px 0; }
+
+  /* expandable extras */
+  .extras-toggle {
+    width:100%; background:none; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0; font-family:'DM Sans',sans-serif; font-size:13px;
+    color:var(--muted); margin-bottom:0; transition:color .2s;
+  }
+  .extras-toggle:hover { color:var(--rose); }
+  .extras-toggle .arrow { transition:transform .3s; display:inline-block; }
+  .extras-toggle.open .arrow { transform:rotate(180deg); }
+
+  .extras-body { display:none; margin-top:20px; }
+  .extras-body.open { display:block; animation:fadeUp .3s ease forwards; }
+
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media(max-width:500px){ .grid-2{ grid-template-columns:1fr; } .form-card{ padding:22px; } }
+
+  .btn-primary {
+    width:100%; padding:16px; background:var(--rose); color:#fff; border:none;
+    border-radius:14px; font-family:'DM Sans',sans-serif; font-size:15px; font-weight:500;
+    cursor:pointer; transition:all .2s; display:flex; align-items:center; justify-content:center; gap:8px;
+    margin-top:4px;
+  }
+  .btn-primary:hover { background:var(--rose-dark); transform:translateY(-1px); box-shadow:0 8px 24px rgba(201,130,107,.3); }
+  .btn-primary:disabled { opacity:.55; cursor:not-allowed; transform:none; box-shadow:none; }
+
+  /* LOADING */
+  .loading-state { text-align:center; padding:60px 20px; display:none; }
+  .pulse-ring {
+    width:52px; height:52px; border-radius:50%;
+    border:3px solid var(--rose-light); border-top-color:var(--rose);
+    animation:spin .75s linear infinite; margin:0 auto 20px;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .loading-state strong { font-family:'Playfair Display',serif; font-size:20px; display:block; margin-bottom:6px; }
+  .loading-state p { color:var(--muted); font-size:14px; font-weight:300; }
+
+  /* RESULT */
+  .result-card {
+    background:var(--card); border:1px solid var(--border); border-radius:20px;
+    padding:32px; display:none; animation:fadeUp .5s ease forwards;
+    box-shadow:0 4px 24px rgba(42,31,26,.06);
+  }
+  .result-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:24px; gap:12px; flex-wrap:wrap; }
+  .result-top h2 { font-family:'Playfair Display',serif; font-size:22px; }
+  .result-top p { color:var(--muted); font-size:13px; margin-top:3px; }
+
+  .btn-ghost {
+    padding:8px 16px; border:1.5px solid var(--border); border-radius:10px;
+    background:#fff; color:var(--muted); font-family:'DM Sans',sans-serif;
+    font-size:13px; cursor:pointer; transition:all .2s; white-space:nowrap;
+  }
+  .btn-ghost:hover { border-color:var(--rose); color:var(--rose); }
+
+  .story-grid { display:flex; flex-direction:column; gap:12px; }
+  .slide { border:1.5px solid var(--border); border-radius:14px; overflow:hidden; transition:border-color .2s; }
+  .slide:hover { border-color:var(--rose-light); }
+  .slide-head {
+    display:flex; align-items:center; gap:10px; padding:11px 16px;
+    background:var(--warm); border-bottom:1px solid var(--border);
+  }
+  .slide-num {
+    width:26px; height:26px; border-radius:50%; background:var(--rose);
+    color:#fff; font-size:11px; font-weight:600;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .slide-tipo { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--rose); font-weight:500; }
+  .slide-titulo { font-size:13px; font-weight:500; color:var(--text); margin-left:auto; text-align:right; }
+  .slide-body { padding:14px 16px; font-size:14.5px; line-height:1.75; white-space:pre-wrap; }
+  .slide-dica { padding:9px 16px; background:#FFF9F5; border-top:1px dashed var(--border); font-size:12px; color:var(--muted); font-style:italic; }
+
+  .cta-bar { display:flex; gap:10px; margin-top:24px; }
+  .btn-dark {
+    flex:1; padding:13px; background:var(--text); color:#fff; border:none;
+    border-radius:12px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500;
+    cursor:pointer; transition:background .2s; display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .btn-dark:hover { background:#3D2E28; }
+  .btn-outline {
+    flex:1; padding:13px; background:#fff; color:var(--rose);
+    border:1.5px solid var(--rose); border-radius:12px; font-family:'DM Sans',sans-serif;
+    font-size:14px; font-weight:500; cursor:pointer; transition:all .2s;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .btn-outline:hover { background:#FFF5F2; }
+
+  .error-msg {
+    background:#FFF0EE; border:1px solid #F4C0B6; border-radius:10px;
+    padding:12px 16px; color:#A8463A; font-size:13.5px; margin-top:14px; display:none;
+  }
+  footer { text-align:center; padding:20px; color:var(--muted); font-size:12px; border-top:1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">✦ Gerador de Roteiros</div>
+  <h1>Roteiro de Story<br><em>Estratégico</em></h1>
+  <p>3 campos. Roteiro completo e pronto para usar.</p>
+</header>
+
+<main>
+
+  <div id="formSection">
+    <div class="form-card">
+
+      <div class="section-label">Essencial</div>
+
+      <div class="field">
+        <label>O que você faz e para quem? <span class="req">*</span></label>
+        <input type="text" id="negocio" placeholder="Ex: nutricionista para mulheres que querem emagrecer com saúde" />
+      </div>
+
+      <div class="field">
+        <label>Sobre o que é esse story? <span class="req">*</span></label>
+        <textarea id="tema" placeholder="Ex: como parei de fazer dieta e ainda assim emagreci 8kg em 3 meses"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Objetivo <span class="req">*</span></label>
+        <div class="chips" id="chips-obj">
+          <div class="chip" data-val="gerar conexão">💬 Conexão</div>
+          <div class="chip" data-val="vender">💰 Vender</div>
+          <div class="chip" data-val="educar">🎓 Educar</div>
+          <div class="chip" data-val="engajar">❤️ Engajar</div>
+          <div class="chip" data-val="capturar leads">📩 Capturar leads</div>
+          <div class="chip" data-val="gerar autoridade">👑 Autoridade</div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- EXTRAS EXPANSÍVEL -->
+      <button class="extras-toggle" id="extrasToggle" onclick="toggleExtras()">
+        <span>✦ Personalizar ainda mais <span class="opt" style="font-size:12px;margin-left:4px">(opcional)</span></span>
+        <span class="arrow">▾</span>
+      </button>
+
+      <div class="extras-body" id="extrasBody">
+
+        <div class="field">
+          <label>Tom de voz</label>
+          <div class="chips" id="chips-tom">
+            <div class="chip" data-val="descontraído">😄 Descontraído</div>
+            <div class="chip" data-val="inspirador">✨ Inspirador</div>
+            <div class="chip" data-val="educativo">📚 Educativo</div>
+            <div class="chip" data-val="íntimo">🤍 Íntimo</div>
+            <div class="chip" data-val="provocador">🔥 Provocador</div>
+            <div class="chip" data-val="empoderador">💪 Empoderador</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Etapa do funil</label>
+            <div class="chips" id="chips-funil" style="flex-direction:column;gap:6px">
+              <div class="chip" data-val="topo — descoberta">🔍 Topo (descoberta)</div>
+              <div class="chip" data-val="meio — consideração">🤔 Meio (consideração)</div>
+              <div class="chip" data-val="fundo — decisão">✅ Fundo (decisão)</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Formato</label>
+            <div class="chips" id="chips-formato" style="flex-direction:column;gap:6px">
+              <div class="chip" data-val="vídeo falado para câmera">🎥 Vídeo falado</div>
+              <div class="chip" data-val="texto nos slides">📝 Texto nos slides</div>
+              <div class="chip" data-val="mix de vídeo e texto">🎬 Mix vídeo + texto</div>
+              <div class="chip" data-val="enquete + revelação">📊 Enquete</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>CTA final</label>
+          <input type="text" id="cta" placeholder="Ex: Me manda um 'quero' no direct!" />
+        </div>
+
+        <div class="field">
+          <label>Expressões que você usa muito</label>
+          <input type="text" id="referencias" placeholder="Ex: 'minha flor', 'bora lá', girias do nicho..." />
+        </div>
+
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <div style="margin-top:24px">
+        <button class="btn-primary" id="generateBtn" onclick="generate()">
+          ✦ Gerar meu roteiro
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="loading-state" id="loadingSection">
+    <div class="pulse-ring"></div>
+    <strong>Criando seu roteiro...</strong>
+    <p id="loadingTip"></p>
+  </div>
+
+  <div class="result-card" id="resultSection">
+    <div class="result-top">
+      <div>
+        <h2>Seu roteiro está pronto ✦</h2>
+        <p id="resultMeta"></p>
+      </div>
+      <button class="btn-ghost" onclick="resetForm()">← Novo</button>
+    </div>
+    <div class="story-grid" id="storyGrid"></div>
+    <div class="cta-bar">
+      <button class="btn-dark" onclick="copyAll()">📋 Copiar tudo</button>
+      <button class="btn-outline" onclick="resetForm()">✦ Novo roteiro</button>
+    </div>
+  </div>
+
+</main>
+
+<footer>Feito com ✦ para criadoras de conteúdo estratégico</footer>
+
+<script>
+// chips single-select por grupo
+document.querySelectorAll('.chips').forEach(g => {
+  g.querySelectorAll('.chip').forEach(c => {
+    c.addEventListener('click', () => {
+      g.querySelectorAll('.chip').forEach(x => x.classList.remove('selected'));
+      c.classList.add('selected');
+    });
+  });
+});
+
+// toggle extras
+function toggleExtras() {
+  const btn = document.getElementById('extrasToggle');
+  const body = document.getElementById('extrasBody');
+  btn.classList.toggle('open');
+  body.classList.toggle('open');
+}
+
+const tips = [
+  'Analisando seu nicho e público...',
+  'Construindo o gancho perfeito...',
+  'Aplicando gatilhos emocionais...',
+  'Montando a sequência narrativa...',
+  'Finalizando os slides estratégicos...',
+];
+let tipI = 0, tipTimer;
+function startTips() {
+  document.getElementById('loadingTip').textContent = tips[0];
+  tipTimer = setInterval(() => { tipI = (tipI+1)%tips.length; document.getElementById('loadingTip').textContent = tips[tipI]; }, 2000);
+}
+function stopTips() { clearInterval(tipTimer); tipI = 0; }
+
+function getChip(id) { const s = document.querySelector(`#${id} .chip.selected`); return s ? s.dataset.val : ''; }
+
+async function generate() {
+  const negocio = document.getElementById('negocio').value.trim();
+  const tema = document.getElementById('tema').value.trim();
+  const objetivo = getChip('chips-obj');
+  const tom = getChip('chips-tom');
+  const funil = getChip('chips-funil');
+  const formato = getChip('chips-formato');
+  const cta = document.getElementById('cta').value.trim();
+  const referencias = document.getElementById('referencias').value.trim();
+  const err = document.getElementById('errorMsg');
+
+  if (!negocio || !tema || !objetivo) {
+    err.textContent = '⚠️ Preencha os 3 campos obrigatórios e escolha um objetivo.';
+    err.style.display = 'block'; return;
+  }
+  err.style.display = 'none';
+
+  document.getElementById('formSection').style.display = 'none';
+  document.getElementById('loadingSection').style.display = 'block';
+  document.getElementById('generateBtn').disabled = true;
+  startTips();
+
+  const prompt = `Você é especialista em roteiros estratégicos para Instagram Stories.
+
+Crie um roteiro completo de 7 slides com base nessas informações:
+
+PERFIL:
+- Negócio/público: ${negocio}
+- Tema do story: ${tema}
+- Objetivo: ${objetivo}
+${tom ? `- Tom de voz: ${tom}` : '- Tom de voz: infira o mais adequado para o nicho'}
+${funil ? `- Etapa do funil: ${funil}` : ''}
+${formato ? `- Formato: ${formato}` : ''}
+${cta ? `- CTA final: ${cta}` : ''}
+${referencias ? `- Expressões da criadora: ${referencias}` : ''}
+
+INSTRUÇÕES:
+- Slide 1: gancho poderoso que prende a atenção em 2 segundos (use dado, pergunta provocadora ou afirmação ousada)
+- Slides 2–6: desenvolvimento com storytelling, gatilhos emocionais e linguagem autêntica para o nicho
+- Slide 7: CTA clara e envolvente${cta ? ` usando exatamente: "${cta}"` : ''}
+- Textos curtos, diretos e prontos para falar ou escrever no slide
+- Cada slide deve ter um papel claro na narrativa
+
+Para cada slide, gere:
+- "numero": número do slide (1–7)
+- "tipo": papel narrativo (Gancho, Contexto, Desenvolvimento, Virada, Prova, CTA, etc.)
+- "titulo": título criativo e curto
+- "conteudo": texto exato pronto para usar, com quebras de linha onde fizer sentido
+- "dica": dica técnica rápida de produção ou estratégia para aquele slide
+
+Responda SOMENTE com JSON válido, sem nenhum texto antes ou depois, sem markdown, sem backticks:
+{"slides":[{"numero":1,"tipo":"Gancho","titulo":"titulo","conteudo":"texto","dica":"dica"}]}`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:2500,
+        messages:[{role:"user", content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content?.map(b=>b.text||'').join('').replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(raw);
+    stopTips();
+    renderResult(parsed.slides, {negocio, objetivo});
+  } catch(e) {
+    stopTips();
+    document.getElementById('loadingSection').style.display = 'none';
+    document.getElementById('formSection').style.display = 'block';
+    document.getElementById('generateBtn').disabled = false;
+    err.textContent = '⚠️ Algo deu errado. Tente novamente!';
+    err.style.display = 'block';
+  }
+}
+
+function renderResult(slides, meta) {
+  document.getElementById('loadingSection').style.display = 'none';
+  const r = document.getElementById('resultSection');
+  r.style.display = 'block';
+  document.getElementById('resultMeta').textContent =
+    `${slides.length} slides · ${meta.objetivo} · ${meta.negocio.slice(0,42)}${meta.negocio.length>42?'…':''}`;
+  const grid = document.getElementById('storyGrid');
+  grid.innerHTML = '';
+  slides.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'slide';
+    el.innerHTML = `
+      <div class="slide-head">
+        <div class="slide-num">${s.numero}</div>
+        <div class="slide-tipo">${s.tipo}</div>
+        <div class="slide-titulo">${s.titulo}</div>
+      </div>
+      <div class="slide-body">${s.conteudo}</div>
+      ${s.dica ? `<div class="slide-dica">💡 ${s.dica}</div>` : ''}
+    `;
+    grid.appendChild(el);
+  });
+  r.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function copyAll() {
+  let text = '✦ MEU ROTEIRO DE STORY ✦\n\n';
+  document.querySelectorAll('.slide').forEach((s,i) => {
+    const tipo = s.querySelector('.slide-tipo')?.textContent||'';
+    const titulo = s.querySelector('.slide-titulo')?.textContent||'';
+    const body = s.querySelector('.slide-body')?.textContent?.trim()||'';
+    text += `[Slide ${i+1} — ${tipo}: ${titulo}]\n${body}\n\n`;
+  });
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.btn-dark');
+    btn.textContent = '✓ Copiado!';
+    setTimeout(() => btn.innerHTML = '📋 Copiar tudo', 2000);
+  });
+}
+
+function resetForm() {
+  document.getElementById('resultSection').style.display = 'none';
+  document.getElementById('formSection').style.display = 'block';
+  document.getElementById('generateBtn').disabled = false;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>
